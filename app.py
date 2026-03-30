@@ -26,6 +26,7 @@ BUCKET_PORT = os.environ.get("BUCKET_PORT", "443")
 AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "")
 AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
 S3_USE_SSL = os.environ.get("S3_USE_SSL", "true").lower() == "true"
+S3_VERIFY_SSL = os.environ.get("S3_VERIFY_SSL", "false").lower() == "true"
 
 
 def get_s3_client():
@@ -37,7 +38,7 @@ def get_s3_client():
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
         region_name=os.environ.get("BUCKET_REGION", "us-east-1"),
-        verify=S3_USE_SSL,
+        verify=S3_VERIFY_SSL,
     )
 
 

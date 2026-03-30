@@ -28,6 +28,8 @@ spec:
           env:
             - name: S3_USE_SSL
               value: "true"
+            - name: S3_VERIFY_SSL
+              value: "false"
           livenessProbe:
             httpGet:
               path: /health

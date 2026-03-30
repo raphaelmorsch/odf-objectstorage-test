@@ -107,5 +107,6 @@ Open [http://localhost:8080](http://localhost:8080).
 | `AWS_ACCESS_KEY_ID`      | OBC Secret          | S3 access key                               |
 | `AWS_SECRET_ACCESS_KEY`  | OBC Secret          | S3 secret key                               |
 | `S3_USE_SSL`             | Deployment env      | Use HTTPS for S3 endpoint (`true`/`false`)  |
+| `S3_VERIFY_SSL`          | Deployment env      | Verify S3 TLS certificate (`false` by default for self-signed CAs) |
 | `PORT`                   | —                   | Server listen port, dev mode only (`8080`)  |
 | `SECRET_KEY`             | —                   | Flask session secret key                    |
