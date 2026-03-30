@@ -3,7 +3,10 @@ import os
 import time
 
 import boto3
+import urllib3
 from botocore.exceptions import ClientError, EndpointConnectionError
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 from flask import (
     Flask,
     Response,
