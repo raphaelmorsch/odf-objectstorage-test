@@ -1,0 +1,7 @@
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: odf-object-storage
+spec:
+  generateBucketName: odf-object-test
+  storageClassName: openshift-storage.noobaa.io

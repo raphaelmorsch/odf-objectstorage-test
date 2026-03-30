@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ODF ObjectStorage Test</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f0f2f5; --surface: #fff; --primary: #0066cc; --primary-hover: #004d99;
+      --danger: #c9190b; --danger-hover: #a30000; --success: #2e7d32;
+      --text: #151515; --muted: #6a6e73; --border: #d2d2d2;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1.5rem;
+      background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 10; }
+    .navbar h1 { font-size: 1.25rem; color: var(--primary); }
+    .navbar .badge { font-size: .75rem; background: #e26d00; color: #fff; padding: .2rem .6rem; border-radius: 12px; }
+
+    .container { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1rem; }
+
+    .card { background: var(--surface); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); }
+    .card h2 { font-size: 1rem; margin-bottom: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    .bucket-stats { display: flex; gap: 2rem; font-size: .9rem; color: var(--muted); }
+    .bucket-stats .stat { display: flex; flex-direction: column; }
+    .bucket-stats .stat .value { font-size: 1.4rem; font-weight: 600; color: var(--text); }
+
+    /* Forms */
+    .form-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    input[type="file"], input[type="text"], input[type="number"] {
+      padding: .45rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: .875rem; }
+    input[type="number"] { width: 100px; }
+    input[type="text"] { flex: 1; min-width: 150px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: .45rem 1rem;
+      font-size: .875rem; font-weight: 500; border: none; border-radius: var(--radius); cursor: pointer;
+      transition: background .15s; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; font-size: .8rem; padding: .35rem .75rem; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #eaeaea; }
+
+    /* Flash messages */
+    .flash { padding: .6rem 1rem; border-radius: var(--radius); font-size: .875rem; margin-bottom: .25rem; }
+    .flash.success { background: #e6f4ea; color: var(--success); border: 1px solid #b7dfbf; }
+    .flash.error { background: #fce8e6; color: var(--danger); border: 1px solid #f5c6c2; }
+
+    /* File table */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid #eee; font-size: .875rem; }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    tr:last-child td { border-bottom: none; }
+    .empty { text-align: center; padding: 2rem; color: var(--muted); }
+
+    .actions { display: flex; gap: .4rem; }
+
+    @media (max-width: 640px) {
+      .form-row { flex-direction: column; align-items: stretch; }
+      .form-row .btn { width: 100%; }
+      .bucket-stats { flex-direction: column; gap: .75rem; }
+      table { font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>ODF ObjectStorage Test</h1>
+    <span class="badge">S3-backed</span>
+  </nav>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if stats %}
+    <div class="card">
+      <h2>Bucket Overview</h2>
+      <div class="bucket-stats">
+        <div class="stat">
+          <span class="value">{{ bucket_name }}</span>
+          <span>Bucket name</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ stats.object_count }}</span>
+          <span>Objects</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ stats.total_size_human }}</span>
+          <span>Total size</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Upload Object</h2>
+      <form action="/upload" method="post" enctype="multipart/form-data">
+        <div class="form-row">
+          <input type="file" name="file" required>
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Generate Test Object</h2>
+      <form action="/generate" method="post">
+        <div class="form-row">
+          <input type="text" name="filename" placeholder="key name (optional)">
+          <input type="number" name="size_kb" value="64" min="1" max="102400">
+          <span style="color: var(--muted); font-size: .85rem;">KB</span>
+          <button type="submit" class="btn btn-secondary">Generate</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Objects in Bucket</h2>
+      {% if files %}
+      <table>
+        <thead>
+          <tr><th>Key</th><th>Size</th><th>Last Modified</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for f in files %}
+          <tr>
+            <td>{{ f.name }}</td>
+            <td>{{ f.size_human }}</td>
+            <td>{{ f.modified }}</td>
+            <td class="actions">
+              <a href="/download/{{ f.name }}" class="btn btn-secondary" style="font-size:.8rem;padding:.35rem .75rem;">Download</a>
+              <form action="/delete/{{ f.name }}" method="post" style="display:inline"
+                    onsubmit="return confirm('Delete {{ f.name }}?')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No objects yet. Upload or generate an object to test storage.</div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
